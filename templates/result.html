@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Results - Colon Cancer Classification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            padding-top: 40px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: white;
+            text-decoration: none;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .prediction-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .prediction-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .prediction-class {
+            font-size: 2.2em;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .confidence-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: #fff;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .confidence-score {
+            font-size: 1.8em;
+            font-weight: 700;
+        }
+
+        .scores-breakdown {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .score-item:last-child {
+            border-bottom: none;
+        }
+
+        .score-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .score-value {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+
+        .image-container {
+            text-align: center;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .image-label {
+            color: #666;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .visualization-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .visualization-card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .gradcam-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-box {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+            color: #555;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f4ff;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e8ff;
+        }
+
+        .classification-info {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .classification-info h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .severity-indicator {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85em;
+            margin-left: 10px;
+        }
+
+        .severity-normal {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .severity-malignant {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.2em;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1024px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .card, .visualization-card {
+                padding: 20px;
+            }
+
+            .prediction-class {
+                font-size: 1.8em;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/upload" class="back-link">← Upload Another Image</a>
+            <h1>🔬 Analysis Results</h1>
+            <p>AI Classification with Grad-CAM Visualization</p>
+        </div>
+
+        <div id="loadingContainer" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Loading results...</p>
+        </div>
+
+        <div id="resultsContainer" style="display: none;">
+            <div class="results-grid">
+                <!-- Original Image -->
+                <div class="card">
+                    <h2>📷 Original Image</h2>
+                    <div class="image-container">
+                        <img id="originalImage" alt="Uploaded image">
+                        <div class="image-label">Histopathological Specimen</div>
+                    </div>
+                </div>
+
+                <!-- Prediction Results -->
+                <div class="card">
+                    <h2>🎯 Prediction Results</h2>
+                    <div class="prediction-box">
+                        <div class="prediction-label">CLASSIFICATION</div>
+                        <div class="prediction-class" id="predictionClass">--</div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="confidenceFill"></div>
+                        </div>
+                        <div class="confidence-score" id="confidenceScore">0%</div>
+                    </div>
+
+                    <div class="scores-breakdown">
+                        <div class="score-item">
+                            <span class="score-label">Normal</span>
+                            <span class="score-value" id="scoreNormal">0%</span>
+                        </div>
+                        <div class="score-item">
+                            <span class="score-label">Malignant</span>
+                            <span class="score-value" id="scoreMalignant">0%</span>
+                        </div>
+                    </div>
+
+                    <div class="classification-info" id="classificationInfo"></div>
+                </div>
+
+                <!-- Grad-CAM Visualization -->
+                <div class="card full-width" id="gradcamContainer" style="display: none;">
+                    <h2>🔍 Grad-CAM Visualization (Attention Map)</h2>
+                    <div class="info-box">
+                        Grad-CAM highlights the regions that the AI model found most important when making its prediction.
+                        The warmer colors (red) indicate higher importance, cooler colors (blue) indicate lower importance.
+                    </div>
+                    <div style="text-align: center;">
+                        <img id="gradcamImage" class="gradcam-image" alt="Grad-CAM visualization">
+                    </div>
+                    <div class="image-label">Attention Map Overlay</div>
+                </div>
+            </div>
+
+            <!-- Additional Information -->
+            <div class="visualization-card" style="margin-top: 30px;">
+                <h2>ℹ️ About the Classification</h2>
+                <div id="detailedInfo"></div>
+                <div class="button-group" style="margin-top: 30px;">
+                    <button class="btn btn-primary" onclick="window.location.href='/upload'">
+                        📤 Analyze Another Image
+                    </button>
+                    <button class="btn btn-secondary" onclick="window.location.href='/'">
+                        🏠 Back to Home
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Render template
+        document.addEventListener('DOMContentLoaded', () => {
+            const data = sessionStorage.getItem('predictionData');
+
+            if (!data) {
+                document.getElementById('loadingContainer').style.display = 'block';
+                document.getElementById('resultsContainer').style.display = 'none';
+                return;
+            }
+
+            const prediction = JSON.parse(data);
+
+            // Display images
+            if (prediction.uploaded_image) {
+                document.getElementById('originalImage').src = prediction.uploaded_image;
+            }
+
+            if (prediction.gradcam_image) {
+                document.getElementById('gradcamImage').src = prediction.gradcam_image;
+                document.getElementById('gradcamContainer').style.display = 'block';
+            }
+
+            // Display prediction
+            document.getElementById('predictionClass').textContent = prediction.prediction;
+            document.getElementById('confidenceScore').textContent = prediction.confidence;
+
+            // Extract numeric confidence
+            const confidenceNum = parseFloat(prediction.confidence) / 100;
+            document.getElementById('confidenceFill').style.width = (confidenceNum * 100) + '%';
+
+            // Display scores
+            const scores = prediction.scores;
+            document.getElementById('scoreNormal').textContent = (scores['Normal'] * 100).toFixed(2) + '%';
+            document.getElementById('scoreMalignant').textContent = (scores['Malignant (Adenocarcinoma)'] * 100).toFixed(2) + '%';
+
+            // Classification info
+            let infoHTML = '';
+            if (prediction.prediction === 'Normal') {
+                infoHTML = `
+                    <div>
+                        <strong>Classification: Normal</strong>
+                        <span class="severity-indicator severity-normal">✓ Healthy</span>
+                    </div>
+                    <p style="margin-top: 10px;">
+                        The tissue sample appears to be healthy with no signs of malignancy detected.
+                        This classification suggests normal colon tissue structure without adenocarcinoma.
+                    </p>
+                `;
+            } else {
+                infoHTML = `
+                    <div>
+                        <strong>Classification: Malignant (Adenocarcinoma)</strong>
+                        <span class="severity-indicator severity-malignant">⚠ Abnormal</span>
+                    </div>
+                    <p style="margin-top: 10px;">
+                        The tissue sample shows characteristics consistent with adenocarcinoma, a type of cancer.
+                        Immediate medical consultation and further evaluation are recommended.
+                    </p>
+                `;
+            }
+
+            document.getElementById('classificationInfo').innerHTML = infoHTML;
+
+            // Detailed info
+            let detailedHTML = `
+                <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 15px;">
+                    <h4 style="color: #667eea; margin-bottom: 10px;">Model Architecture</h4>
+                    <p>
+                        This classification is performed using a Convolutional Neural Network (CNN) with 4 convolutional blocks,
+                        batch normalization, dropout layers, and fully connected layers. The model has been trained on a large dataset
+                        of histopathological colon images to achieve high accuracy in detecting adenocarcinoma.
+                    </p>
+                </div>
+
+                <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 15px;">
+                    <h4 style="color: #667eea; margin-bottom: 10px;">Grad-CAM Interpretation</h4>
+                    <p>
+                        The Grad-CAM visualization shows the regions of the image that influenced the model's decision.
+                        Warmer colors (red/orange) represent areas the model found important for the classification.
+                        This helps verify if the model is focusing on relevant features for diagnosis.
+                    </p>
+                </div>
+
+                <div style="background: white; padding: 20px; border-radius: 10px;">
+                    <h4 style="color: #667eea; margin-bottom: 10px;">⚠️ Important Disclaimer</h4>
+                    <p>
+                        <strong>This AI system is for research and educational purposes only.</strong>
+                        It should not be used as the sole basis for clinical diagnosis. Any results should be reviewed
+                        by qualified medical professionals. Always consult with a pathologist or oncologist for accurate diagnosis.
+                    </p>
+                </div>
+            `;
+
+            document.getElementById('detailedInfo').innerHTML = detailedHTML;
+
+            // Show results
+            document.getElementById('loadingContainer').style.display = 'none';
+            document.getElementById('resultsContainer').style.display = 'block';
+
+            // Clear session data after displaying
+            sessionStorage.removeItem('predictionData');
+        });
+    </script>
+</body>
+</html>

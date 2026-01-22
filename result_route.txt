@@ -1,0 +1,4 @@
+@app.route('/result')
+def result():
+    """Result page"""
+    return render_template('result.html')
