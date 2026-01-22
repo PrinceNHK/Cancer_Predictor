@@ -61,16 +61,6 @@ python app.py
 ```
 Open browser: http://localhost:5000
 
-## ✨ Key Features
-
-- **Advanced CNN Architecture**: 4 convolutional blocks with batch normalization and dropout
-- **Data Augmentation**: Rotation, flipping, zoom, shear for robust training
-- **Grad-CAM Visualization**: Visual explanation of model predictions
-- **Real-time Predictions**: Sub-second inference on GPU/CPU
-- **Modern Web Interface**: Clean, responsive HTML/CSS/JavaScript
-- **Model Evaluation**: Accuracy, Precision, Recall, F1-score, Confusion Matrix
-- **Production Ready**: Error handling, input validation, logging
-
 ## 📦 Project Structure
 
 ```
@@ -514,6 +504,6 @@ For issues or questions:
 ---
 
 **Happy Deep Learning! 🚀**
-#   C a n c e r _ P r e d i c t o r 
+
  
  
