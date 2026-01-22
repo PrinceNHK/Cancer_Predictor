@@ -23,27 +23,78 @@ The Flask web application provides an intuitive interface for uploading images a
 - **Model Evaluation**: Accuracy, Precision, Recall, F1-score, Confusion Matrix
 - **Production Ready**: Error handling, input validation, logging
 
+## ⚡ Quick Start (5 Steps)
+
+### Step 1: Clone and Setup
+```bash
+# Navigate to the project directory
+cd colon-cancer-classification
+
+# Create virtual environment
+python -m venv venv
+
+# Activate virtual environment
+venv\Scripts\activate  # Windows
+# OR
+source venv/bin/activate  # macOS/Linux
+```
+
+### Step 2: Install Dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### Step 3: Download Dataset
+1. Go to: https://www.kaggle.com/datasets/andrewmvd/lung-and-colon-cancer-histopathological-images
+2. Download and extract `lung_colon_image_set.zip`
+3. Place `lung_colon_image_set/` folder in project root
+
+### Step 4: Train Model
+```bash
+python train_model.py
+```
+This creates `model/colon_cancer_cnn.h5`
+
+### Step 5: Run Web Application
+```bash
+python app.py
+```
+Open browser: http://localhost:5000
+
+## ✨ Key Features
+
+- **Advanced CNN Architecture**: 4 convolutional blocks with batch normalization and dropout
+- **Data Augmentation**: Rotation, flipping, zoom, shear for robust training
+- **Grad-CAM Visualization**: Visual explanation of model predictions
+- **Real-time Predictions**: Sub-second inference on GPU/CPU
+- **Modern Web Interface**: Clean, responsive HTML/CSS/JavaScript
+- **Model Evaluation**: Accuracy, Precision, Recall, F1-score, Confusion Matrix
+- **Production Ready**: Error handling, input validation, logging
+
 ## 📦 Project Structure
 
 ```
 colon-cancer-classification/
-├── dataset/                    # (Not included - use your own)
-│   ├── colon_n/               # Normal images
-│   └── colon_aca/             # Adenocarcinoma (Malignant) images
+├── lung_colon_image_set/              # Dataset (download from Kaggle)
+│   └── colon_image_sets/
+│       ├── colon_n/                   # Normal images (5000)
+│       └── colon_aca/                 # Adenocarcinoma (5000)
 ├── model/
-│   └── colon_cancer_cnn.h5    # Trained model (generated after training)
+│   └── colon_cancer_cnn.h5            # Trained model (generated after training)
 ├── static/
-│   ├── uploads/               # Uploaded images (auto-created)
-│   └── gradcam/               # Grad-CAM visualizations (auto-created)
+│   ├── uploads/                       # Uploaded images (auto-created)
+│   └── gradcam/                       # Grad-CAM visualizations (auto-created)
 ├── templates/
-│   ├── index.html             # Home page
-│   ├── upload.html            # Image upload page
-│   └── result.html            # Prediction results page
-├── app.py                     # Flask web application
-├── train_model.py             # Model training script
-├── gradcam.py                 # Grad-CAM visualization utility
-├── requirements.txt           # Python dependencies
-└── README.md                  # This file
+│   ├── index.html                     # Home page
+│   ├── upload.html                    # Image upload page
+│   └── result.html                    # Prediction results page
+├── app.py                             # Flask web application
+├── train_model.py                     # Model training script
+├── gradcam.py                         # Grad-CAM visualization utility
+├── config.py                          # Configuration settings
+├── requirements.txt                   # Python dependencies
+├── README.md                          # This file
+└── setup.bat                          # Setup script for Windows
 ```
 
 ## 🚀 Getting Started
@@ -97,25 +148,47 @@ This installs:
 
 ### 3. Dataset Setup
 
-Your dataset should have the following structure:
+#### Download Dataset
+
+The project uses the **Lung and Colon Cancer Histopathological Images** dataset from Kaggle.
+
+**Dataset Link**: https://www.kaggle.com/datasets/andrewmvd/lung-and-colon-cancer-histopathological-images
+
+**Steps to Download**:
+
+1. Visit: https://www.kaggle.com/datasets/andrewmvd/lung-and-colon-cancer-histopathological-images
+2. Click "Download" button (requires Kaggle account)
+3. Extract the downloaded file
+4. Place the `lung_colon_image_set/` folder in your project root
+
+#### Expected Dataset Structure
 
 ```
-dataset/
-└── colon_image_sets/
-    ├── colon_n/              # Normal images (*.png, *.jpg)
-    └── colon_aca/            # Malignant images (*.png, *.jpg)
+colon-cancer-classification/
+└── lung_colon_image_set/
+    └── colon_image_sets/
+        ├── colon_n/              # Normal images (5000 images)
+        └── colon_aca/            # Adenocarcinoma (5000 images)
 ```
 
-**Note**: The provided dataset path in `train_model.py` is:
-```
-C:\Users\haris\OneDrive\Desktop\Cancer_Prediction\lung_colon_image_set\colon_image_sets
+#### Configure Dataset Path
+
+The default dataset path in `train_model.py` is:
+```python
+DATASET_PATH = r"lung_colon_image_set\colon_image_sets"
 ```
 
-If your dataset is in a different location, update the `DATASET_PATH` in `train_model.py`:
+If your dataset is in a different location, update `DATASET_PATH` in `train_model.py`:
 
 ```python
-DATASET_PATH = r"Your\Path\To\Dataset"
+# Example for Windows:
+DATASET_PATH = r"C:\path\to\lung_colon_image_set\colon_image_sets"
+
+# Example for Linux/Mac:
+DATASET_PATH = "/path/to/lung_colon_image_set/colon_image_sets"
 ```
+
+**Note**: The dataset is NOT included in this repository. You must download it separately from Kaggle.
 
 ## 🎓 Training the Model
 
@@ -441,5 +514,6 @@ For issues or questions:
 ---
 
 **Happy Deep Learning! 🚀**
-#   C a n c e r _ P r e d i c t o r  
+#   C a n c e r _ P r e d i c t o r 
+ 
  
